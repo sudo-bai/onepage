@@ -165,6 +165,7 @@ export default function App() {
   const [customEngineUrl, setCustomEngineUrl] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestionAnimKey, setSuggestionAnimKey] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   
   const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0, linkId: null });
@@ -436,6 +437,8 @@ export default function App() {
         const asResult = results.find(r => r.Type === 'AS') || results[0];
         const suggests = asResult?.Suggests?.map(s => s.Txt) || [];
         setSuggestions(suggests);
+        // 内容更新时重挂载面板，重新播放收起→弹簧弹出动画
+        if (suggests.length > 0) setSuggestionAnimKey(k => k + 1);
       } catch (e) {
         if (!cancelled) setSuggestions([]);
       }
@@ -670,7 +673,7 @@ export default function App() {
             <button type="submit" disabled={!isOnline} className="absolute right-3.5 p-1.5 text-white/40 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10 focus:outline-none"><Search size={16} /></button>
           </form>
           {hasSuggestions && isOnline && (
-            <div className="absolute top-full left-0 w-full bg-slate-950/90 border border-t-0 border-white/12 rounded-b-3xl shadow-lg overflow-hidden z-40 origin-top" style={{ clipPath: 'inset(0px -50px -50px -50px)' }}>
+            <div key={suggestionAnimKey} className="absolute top-full left-0 w-full bg-black/40 backdrop-blur-2xl border border-white/20 rounded-b-3xl border-t-0 shadow-lg overflow-hidden animate-suggest-spring origin-top" style={{ backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)', clipPath: 'inset(0px -50px -50px -50px)' }}>
               {suggestions.map((suggestion, index) => (
                 <div key={index} onClick={() => { setSearchQuery(suggestion); setShowSuggestions(false); window.location.href = `${engines[searchEngine].url}${encodeURIComponent(suggestion)}`; }} className="px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white cursor-pointer transition-colors flex items-center gap-3">
                   <Search size={12} className="opacity-40" />
@@ -921,6 +924,14 @@ export default function App() {
           to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in-down { animation: fade-in-down 0.2s ease-out forwards; }
+
+        @keyframes suggest-spring {
+          0% { opacity: 0; transform: scaleY(0.6) translateY(-8px); }
+          55% { opacity: 1; transform: scaleY(1.04) translateY(2px); }
+          75% { transform: scaleY(0.98) translateY(-1px); }
+          100% { opacity: 1; transform: scaleY(1) translateY(0); }
+        }
+        .animate-suggest-spring { animation: suggest-spring 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards; }
         
         @keyframes fade-in-fast {
           from { opacity: 0; transform: scale(0.9); }
