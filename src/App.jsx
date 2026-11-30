@@ -166,6 +166,7 @@ export default function App() {
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchCardRef = useRef(null);
+  const suggestListRef = useRef(null);
   const [isAnimating, setIsAnimating] = useState(false);
   
   const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0, linkId: null });
@@ -437,16 +438,19 @@ export default function App() {
         const asResult = results.find(r => r.Type === 'AS') || results[0];
         const suggests = asResult?.Suggests?.map(s => s.Txt) || [];
         setSuggestions(suggests);
-        // 内容更新时重播整卡弹簧展开动画（WAAPI，不重挂载 DOM，避免输入框丢焦点）
-        if (suggests.length > 0 && searchCardRef.current) {
-          searchCardRef.current.animate(
+        // 联想列表向下弹出：列表容器从 0 高度展开带过冲回弹，卡片本身不形变
+        // （scaleY 会把全圆角卡片压成椭圆）；WAAPI 不重建 DOM，输入框不丢焦点
+        if (suggests.length > 0 && suggestListRef.current) {
+          const el = suggestListRef.current;
+          el.animate(
             [
-              { transform: 'scaleY(0.6) translateY(-8px)', opacity: '0.6' },
-              { transform: 'scaleY(1.04) translateY(2px)', opacity: '1', offset: 0.55 },
-              { transform: 'scaleY(0.98) translateY(-1px)', offset: 0.75 },
-              { transform: 'scaleY(1) translateY(0)', opacity: '1' },
+              { height: '0px', opacity: '0' },
+              { height: '0px', opacity: '0', offset: 0.12 },
+              { height: `${el.scrollHeight}px`, opacity: '1', offset: 0.72 },
+              { height: `${el.scrollHeight * 1.03}px`, offset: 0.86 },
+              { height: 'auto', opacity: '1' },
             ],
-            { duration: 450, easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.1)' }
+            { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
           );
         }
       } catch (e) {
@@ -641,13 +645,12 @@ export default function App() {
           </p>
         </div>
 
-        {/* 搜索框 + 联想词：同一张毛玻璃卡片，联想弹出时整卡弹簧展开 */}
+        {/* 搜索框 + 联想词：同一张毛玻璃卡片，联想列表向下弹出 */}
         <div ref={searchContainerRef} className="w-full max-w-md relative z-30 transition-all duration-500 group">
           <form onSubmit={(e) => { e.preventDefault(); if(searchQuery.trim() && isOnline) window.location.href = `${engines[searchEngine].url}${encodeURIComponent(searchQuery)}`; }} className="relative w-full z-50">
             <div
               ref={searchCardRef}
               className={`relative w-full bg-black/20 backdrop-blur-2xl border shadow-lg transition-[background-color,border-color,border-radius] duration-300 ${hasSuggestions && isOnline ? 'bg-black/40 border-white/20 rounded-3xl' : 'border-white/10 rounded-full focus-within:bg-black/40 focus-within:border-white/30 focus-within:shadow-2xl'}`}
-              style={{ transformOrigin: 'top center' }}
             >
               <div className="relative flex items-center">
                 <div className="absolute left-1.5 top-1.5 bottom-1.5 z-50 flex items-center rounded-full">
@@ -689,7 +692,7 @@ export default function App() {
                 <button type="submit" disabled={!isOnline} className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 text-white/40 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10 focus:outline-none"><Search size={16} /></button>
               </div>
               {hasSuggestions && isOnline && (
-                <div className="border-t border-white/10 overflow-hidden rounded-b-3xl">
+                <div ref={suggestListRef} className="border-t border-white/10 overflow-hidden rounded-b-3xl">
                   {suggestions.map((suggestion, index) => (
                     <div key={index} onClick={() => { setSearchQuery(suggestion); setShowSuggestions(false); window.location.href = `${engines[searchEngine].url}${encodeURIComponent(suggestion)}`; }} className="px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white cursor-pointer transition-colors flex items-center gap-3">
                       <Search size={12} className="opacity-40" />
