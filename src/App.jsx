@@ -165,7 +165,7 @@ export default function App() {
   const [customEngineUrl, setCustomEngineUrl] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [suggestionAnimKey, setSuggestionAnimKey] = useState(0);
+  const searchCardRef = useRef(null);
   const [isAnimating, setIsAnimating] = useState(false);
   
   const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0, linkId: null });
@@ -437,8 +437,18 @@ export default function App() {
         const asResult = results.find(r => r.Type === 'AS') || results[0];
         const suggests = asResult?.Suggests?.map(s => s.Txt) || [];
         setSuggestions(suggests);
-        // 内容更新时重挂载面板，重新播放收起→弹簧弹出动画
-        if (suggests.length > 0) setSuggestionAnimKey(k => k + 1);
+        // 内容更新时重播整卡弹簧展开动画（WAAPI，不重挂载 DOM，避免输入框丢焦点）
+        if (suggests.length > 0 && searchCardRef.current) {
+          searchCardRef.current.animate(
+            [
+              { transform: 'scaleY(0.6) translateY(-8px)', opacity: '0.6' },
+              { transform: 'scaleY(1.04) translateY(2px)', opacity: '1', offset: 0.55 },
+              { transform: 'scaleY(0.98) translateY(-1px)', offset: 0.75 },
+              { transform: 'scaleY(1) translateY(0)', opacity: '1' },
+            ],
+            { duration: 450, easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.1)' }
+          );
+        }
       } catch (e) {
         if (!cancelled) setSuggestions([]);
       }
@@ -633,51 +643,53 @@ export default function App() {
 
         {/* 搜索框 + 联想词：同一张毛玻璃卡片，联想弹出时整卡弹簧展开 */}
         <div ref={searchContainerRef} className="w-full max-w-md relative z-30 transition-all duration-500 group">
-          <form onSubmit={(e) => { e.preventDefault(); if(searchQuery.trim() && isOnline) window.location.href = `${engines[searchEngine].url}${encodeURIComponent(searchQuery)}`; }} className="relative w-full flex items-center z-50">
-            <div className="absolute left-1.5 top-1.5 bottom-1.5 z-50 flex items-center rounded-full">
-                <button
-                type="button"
-                onClick={() => setIsEngineMenuOpen(!isEngineMenuOpen)}
-                className="h-full flex items-center gap-1.5 px-3.5 text-xs font-medium text-white/90 bg-white/10 hover:bg-white/20 hover:text-white rounded-full transition-all border border-white/10 shadow-sm active:scale-95 focus:outline-none focus:ring-0 relative z-50"
-              >
-                <span title={engines[searchEngine].name} className="truncate max-w-[6rem] md:max-w-[8rem] text-center whitespace-nowrap">{engines[searchEngine].name}</span>
-                <ChevronDown size={12} className={`opacity-60 transition-transform duration-200 ${isEngineMenuOpen ? 'rotate-180' : ''}`}/>
-              </button>
-              {isEngineMenuOpen && (
-                <div className="absolute top-full left-0 mt-2 w-32 p-1.5 bg-slate-950/90 border border-white/12 rounded-xl overflow-hidden shadow-lg animate-fade-in-down origin-top-left flex flex-col z-40">
-                  {Object.entries(engines).map(([key, engine]) => (
-                    <button key={key} type="button" onClick={() => { setSearchEngine(key); localStorage.setItem('search-engine-pref', key); setIsEngineMenuOpen(false); }} className="w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8 hover:text-white flex items-center justify-between transition-colors focus:outline-none rounded-lg mb-0.5 overflow-hidden">
-                      <span className="truncate">{engine.name}</span>
-                      {searchEngine === key && <Check size={10} className="text-green-400 shrink-0" />}
-                    </button>
-                  ))}
-                  {searchEngine === 'custom' && (
-                    <button type="button" onClick={(e) => { e.stopPropagation(); setIsCustomModalOpen(true); setIsEngineMenuOpen(false); }} className="w-full px-3 py-2 mt-1 text-left text-[10px] text-white/40 hover:bg-white/10 hover:text-white/60 bg-white/5 rounded-lg flex items-center gap-1 focus:outline-none">
-                      <Settings size={10} /> 配置地址
-                    </button>
+          <form onSubmit={(e) => { e.preventDefault(); if(searchQuery.trim() && isOnline) window.location.href = `${engines[searchEngine].url}${encodeURIComponent(searchQuery)}`; }} className="relative w-full z-50">
+            <div
+              ref={searchCardRef}
+              className={`relative w-full bg-black/20 backdrop-blur-2xl border shadow-lg transition-[background-color,border-color,border-radius] duration-300 ${hasSuggestions && isOnline ? 'bg-black/40 border-white/20 rounded-3xl' : 'border-white/10 rounded-full focus-within:bg-black/40 focus-within:border-white/30 focus-within:shadow-2xl'}`}
+              style={{ transformOrigin: 'top center' }}
+            >
+              <div className="relative flex items-center">
+                <div className="absolute left-1.5 top-1.5 bottom-1.5 z-50 flex items-center rounded-full">
+                    <button
+                    type="button"
+                    onClick={() => setIsEngineMenuOpen(!isEngineMenuOpen)}
+                    className="h-full flex items-center gap-1.5 px-3.5 text-xs font-medium text-white/90 bg-white/10 hover:bg-white/20 hover:text-white rounded-full transition-all border border-white/10 shadow-sm active:scale-95 focus:outline-none focus:ring-0 relative z-50"
+                  >
+                    <span title={engines[searchEngine].name} className="truncate max-w-[6rem] md:max-w-[8rem] text-center whitespace-nowrap">{engines[searchEngine].name}</span>
+                    <ChevronDown size={12} className={`opacity-60 transition-transform duration-200 ${isEngineMenuOpen ? 'rotate-180' : ''}`}/>
+                  </button>
+                  {isEngineMenuOpen && (
+                    <div className="absolute top-full left-0 mt-2 w-32 p-1.5 bg-slate-950/90 border border-white/12 rounded-xl overflow-hidden shadow-lg animate-fade-in-down origin-top-left flex flex-col z-40">
+                      {Object.entries(engines).map(([key, engine]) => (
+                        <button key={key} type="button" onClick={() => { setSearchEngine(key); localStorage.setItem('search-engine-pref', key); setIsEngineMenuOpen(false); }} className="w-full px-3 py-2 text-left text-xs text-white/80 hover:bg-white/8 hover:text-white flex items-center justify-between transition-colors focus:outline-none rounded-lg mb-0.5 overflow-hidden">
+                          <span className="truncate">{engine.name}</span>
+                          {searchEngine === key && <Check size={10} className="text-green-400 shrink-0" />}
+                        </button>
+                      ))}
+                      {searchEngine === 'custom' && (
+                        <button type="button" onClick={(e) => { e.stopPropagation(); setIsCustomModalOpen(true); setIsEngineMenuOpen(false); }} className="w-full px-3 py-2 mt-1 text-left text-[10px] text-white/40 hover:bg-white/10 hover:text-white/60 bg-white/5 rounded-lg flex items-center gap-1 focus:outline-none">
+                          <Settings size={10} /> 配置地址
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-            </div>
-            <div
-              key={hasSuggestions && isOnline ? suggestionAnimKey : 'plain'}
-              className={`relative w-full bg-black/40 backdrop-blur-2xl border shadow-lg overflow-hidden transition-[border-radius,border-color] duration-300 ${hasSuggestions && isOnline ? 'border-white/20 rounded-3xl animate-suggest-spring origin-top' : 'border-white/10 rounded-full focus-within:bg-black/50 focus-within:border-white/30 focus-within:shadow-2xl'}`}
-              style={hasSuggestions && isOnline ? { backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)' } : undefined}
-            >
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value.trim() && isOnline) setShowSuggestions(true); }}
-                onFocus={() => { setShowDashboard(true); if (suggestions.length > 0) setShowSuggestions(true); }}
-                onClick={() => setShowDashboard(true)}
-                placeholder={isOnline ? engines[searchEngine].placeholder : "离线模式"}
-                disabled={!isOnline}
-                className={`w-full py-3.5 pl-32 pr-12 text-white placeholder-white/30 focus:outline-none transition-all duration-300 text-sm bg-transparent ${!isOnline ? 'opacity-50 cursor-not-allowed' : ''}`}
-                style={{ textAlign: 'center' }}
-              />
-              <button type="submit" disabled={!isOnline} className="absolute right-3.5 top-3.5 p-1.5 text-white/40 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10 focus:outline-none"><Search size={16} /></button>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value.trim() && isOnline) setShowSuggestions(true); }}
+                  onFocus={() => { setShowDashboard(true); if (suggestions.length > 0) setShowSuggestions(true); }}
+                  onClick={() => setShowDashboard(true)}
+                  placeholder={isOnline ? engines[searchEngine].placeholder : "离线模式"}
+                  disabled={!isOnline}
+                  className={`w-full py-3.5 pl-32 pr-12 text-white placeholder-white/30 focus:outline-none transition-all duration-300 text-sm bg-transparent ${!isOnline ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  style={{ textAlign: 'center' }}
+                />
+                <button type="submit" disabled={!isOnline} className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 text-white/40 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10 focus:outline-none"><Search size={16} /></button>
+              </div>
               {hasSuggestions && isOnline && (
-                <div className="border-t border-white/10">
+                <div className="border-t border-white/10 overflow-hidden rounded-b-3xl">
                   {suggestions.map((suggestion, index) => (
                     <div key={index} onClick={() => { setSearchQuery(suggestion); setShowSuggestions(false); window.location.href = `${engines[searchEngine].url}${encodeURIComponent(suggestion)}`; }} className="px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white cursor-pointer transition-colors flex items-center gap-3">
                       <Search size={12} className="opacity-40" />
@@ -930,14 +942,6 @@ export default function App() {
           to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in-down { animation: fade-in-down 0.2s ease-out forwards; }
-
-        @keyframes suggest-spring {
-          0% { opacity: 0; transform: scaleY(0.6) translateY(-8px); }
-          55% { opacity: 1; transform: scaleY(1.04) translateY(2px); }
-          75% { transform: scaleY(0.98) translateY(-1px); }
-          100% { opacity: 1; transform: scaleY(1) translateY(0); }
-        }
-        .animate-suggest-spring { animation: suggest-spring 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards; }
         
         @keyframes fade-in-fast {
           from { opacity: 0; transform: scale(0.9); }
