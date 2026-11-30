@@ -413,33 +413,35 @@ export default function App() {
   }, [bgConfig]);
 
   useEffect(() => {
+    // Bing 联想接口没有 CORS 头，网页环境下无法 fetch；扩展已声明 api.bing.com 的
+    // host_permission，扩展页面可以跨域 fetch。旧实现用 JSONP 注入远程 <script>，
+    // 会被扩展页面的默认 CSP（禁止远程脚本）拦截，在扩展里从未生效过。
     if (!isOnline) { setSuggestions([]); return; }
-    let script;
-    const fetchSuggestions = () => {
+    let cancelled = false;
+    const fetchSuggestions = async () => {
       if (!searchQuery.trim()) {
         setSuggestions([]);
         return;
       }
-      const callbackName = 'bing_suggestion_callback_' + Date.now();
-      window[callbackName] = (data) => {
-        const suggests = data?.AS?.Results?.[0]?.Suggests?.map(s => s.Txt) || [];
+      const query = searchQuery;
+      try {
+        const response = await fetch(
+          `https://api.bing.com/qsonhs.aspx?q=${encodeURIComponent(query)}`,
+          { cache: 'no-store' }
+        );
+        if (cancelled || query !== searchQuery) return;
+        const data = await response.json();
+        // Results 里有多组联想（AS 才是输入联想，VS 是相关搜索），只取 AS 组
+        const results = data?.AS?.Results || [];
+        const asResult = results.find(r => r.Type === 'AS') || results[0];
+        const suggests = asResult?.Suggests?.map(s => s.Txt) || [];
         setSuggestions(suggests);
-        delete window[callbackName];
-        const existingScript = document.getElementById(callbackName);
-        if (existingScript) document.body.removeChild(existingScript);
-      };
-      script = document.createElement('script');
-      script.id = callbackName;
-      script.src = `https://api.bing.com/qsonhs.aspx?type=cb&q=${encodeURIComponent(searchQuery)}&cb=${callbackName}`;
-      script.onerror = () => {
-         delete window[callbackName];
-         const existingScript = document.getElementById(callbackName);
-         if (existingScript) document.body.removeChild(existingScript);
-      };
-      document.body.appendChild(script);
+      } catch (e) {
+        if (!cancelled) setSuggestions([]);
+      }
     };
     const timeoutId = setTimeout(() => fetchSuggestions(), 300);
-    return () => clearTimeout(timeoutId);
+    return () => { cancelled = true; clearTimeout(timeoutId); };
   }, [searchQuery, isOnline]);
 
   useEffect(() => {
