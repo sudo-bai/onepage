@@ -631,7 +631,7 @@ export default function App() {
           </p>
         </div>
 
-        {/* 搜索框 */}
+        {/* 搜索框 + 联想词：同一张毛玻璃卡片，联想弹出时整卡弹簧展开 */}
         <div ref={searchContainerRef} className="w-full max-w-md relative z-30 transition-all duration-500 group">
           <form onSubmit={(e) => { e.preventDefault(); if(searchQuery.trim() && isOnline) window.location.href = `${engines[searchEngine].url}${encodeURIComponent(searchQuery)}`; }} className="relative w-full flex items-center z-50">
             <div className="absolute left-1.5 top-1.5 bottom-1.5 z-50 flex items-center rounded-full">
@@ -659,30 +659,36 @@ export default function App() {
                 </div>
               )}
             </div>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value.trim() && isOnline) setShowSuggestions(true); }}
-              onFocus={() => { setShowDashboard(true); if (suggestions.length > 0) setShowSuggestions(true); }}
-              onClick={() => setShowDashboard(true)}
-              placeholder={isOnline ? engines[searchEngine].placeholder : "离线模式"}
-              disabled={!isOnline}
-              className={`w-full py-3.5 pl-32 pr-12 text-white placeholder-white/30 shadow-lg focus:outline-none transition-all duration-300 text-sm ${hasSuggestions ? 'bg-black/40 border border-white/20 border-b-0 rounded-t-3xl rounded-b-none focus:shadow-none' : 'bg-black/20 border border-white/10 rounded-full focus:bg-black/40 focus:border-white/30 focus:shadow-2xl'} ${!isOnline ? 'opacity-50 cursor-not-allowed' : ''}`}
-              style={{ textAlign: 'center' }} 
-            />
-            <button type="submit" disabled={!isOnline} className="absolute right-3.5 p-1.5 text-white/40 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10 focus:outline-none"><Search size={16} /></button>
-          </form>
-          {hasSuggestions && isOnline && (
-            <div key={suggestionAnimKey} className="absolute top-full left-0 w-full bg-black/40 backdrop-blur-2xl border border-white/20 rounded-b-3xl border-t-0 shadow-lg overflow-hidden animate-suggest-spring origin-top" style={{ backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)', clipPath: 'inset(0px -50px -50px -50px)' }}>
-              {suggestions.map((suggestion, index) => (
-                <div key={index} onClick={() => { setSearchQuery(suggestion); setShowSuggestions(false); window.location.href = `${engines[searchEngine].url}${encodeURIComponent(suggestion)}`; }} className="px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white cursor-pointer transition-colors flex items-center gap-3">
-                  <Search size={12} className="opacity-40" />
-                  <span className="truncate">{suggestion}</span>
+            <div
+              key={hasSuggestions && isOnline ? suggestionAnimKey : 'plain'}
+              className={`relative w-full bg-black/40 backdrop-blur-2xl border shadow-lg overflow-hidden transition-[border-radius,border-color] duration-300 ${hasSuggestions && isOnline ? 'border-white/20 rounded-3xl animate-suggest-spring origin-top' : 'border-white/10 rounded-full focus-within:bg-black/50 focus-within:border-white/30 focus-within:shadow-2xl'}`}
+              style={hasSuggestions && isOnline ? { backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)' } : undefined}
+            >
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); if (e.target.value.trim() && isOnline) setShowSuggestions(true); }}
+                onFocus={() => { setShowDashboard(true); if (suggestions.length > 0) setShowSuggestions(true); }}
+                onClick={() => setShowDashboard(true)}
+                placeholder={isOnline ? engines[searchEngine].placeholder : "离线模式"}
+                disabled={!isOnline}
+                className={`w-full py-3.5 pl-32 pr-12 text-white placeholder-white/30 focus:outline-none transition-all duration-300 text-sm bg-transparent ${!isOnline ? 'opacity-50 cursor-not-allowed' : ''}`}
+                style={{ textAlign: 'center' }}
+              />
+              <button type="submit" disabled={!isOnline} className="absolute right-3.5 top-3.5 p-1.5 text-white/40 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10 focus:outline-none"><Search size={16} /></button>
+              {hasSuggestions && isOnline && (
+                <div className="border-t border-white/10">
+                  {suggestions.map((suggestion, index) => (
+                    <div key={index} onClick={() => { setSearchQuery(suggestion); setShowSuggestions(false); window.location.href = `${engines[searchEngine].url}${encodeURIComponent(suggestion)}`; }} className="px-4 py-2.5 text-sm text-white/80 hover:bg-white/10 hover:text-white cursor-pointer transition-colors flex items-center gap-3">
+                      <Search size={12} className="opacity-40" />
+                      <span className="truncate">{suggestion}</span>
+                    </div>
+                  ))}
+                  <div className="h-2"></div>
                 </div>
-              ))}
-              <div className="h-2"></div>
+              )}
             </div>
-          )}
+          </form>
         </div>
 
         {/* 仪表盘 */}
