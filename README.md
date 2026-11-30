@@ -1,88 +1,99 @@
-# **Homepage (个人起始页)**
+# Onepage
 
-这是一个基于 React、Vite 和 Tailwind CSS 构建的现代化浏览器起始页。它设计简洁、美观，支持高度自定义，旨在提供高效的上网体验。
+一个简洁美观的浏览器新标签页扩展，基于 React + Vite + Tailwind CSS 构建。支持多搜索引擎切换、快捷方式管理、个性化壁纸等功能。
 
-## **✨ 主要功能**
+## ✨ 主要功能
 
-* **多搜索引擎支持**：内置百度、Google、Bing，支持自定义搜索 URL。  
-* **智能搜索建议**：输入时自动提供搜索联想（基于 Bing API）。  
-* **快捷方式管理**：  
-  * 支持添加、编辑、删除快捷方式。  
-  * **拖拽排序**：长按或点击“管理”进入编辑模式，随意拖拽排列图标。  
-  * **图标获取**：自动获取网站 Favicon，支持上传本地图片作为自定义图标。  
-  * **右键菜单**：在图标上右键即可快速编辑或删除。  
-* **个性化壁纸**：  
-  * 默认极简背景。  
-  * **Bing 每日一图**：每天自动更新。  
-  * **自定义 API**：支持第三方随机图片 API。  
-  * **本地上传**：支持上传本地图片作为背景（使用浏览器缓存存储）。  
-* **精美 UI/UX**：  
-  * 响应式设计，适配桌面和移动端。  
-  * 流畅的动画效果（弹窗、菜单、加载）。  
-  * 优雅的时间与日期显示。  
-  * 毛jf玻璃（Backdrop Blur）视觉风格。
+* **多搜索引擎支持**：内置百度、Google、Bing，支持自定义搜索 URL。
+* **智能搜索建议**：输入时自动提供搜索联想（基于 Bing API）。
+* **快捷方式管理**：
+  * 支持添加、编辑、删除快捷方式。
+  * **拖拽排序**：长按或点击"管理"进入编辑模式，随意拖拽排列图标。
+  * **图标获取**：自动获取网站 Favicon，支持上传本地图片作为自定义图标。
+  * **右键菜单**：在图标上右键即可快速编辑或删除。
+* **个性化壁纸**：
+  * 默认极简背景。
+  * **Bing 每日一图**：每天自动更新。
+  * **自定义 API**：支持第三方随机图片 API。
+  * **本地上传**：支持上传本地图片作为背景（使用浏览器缓存存储）。
+* **精美 UI/UX**：
+  * 响应式设计，适配桌面和移动端。
+  * 流畅的动画效果（弹窗、菜单、加载）。
+  * 优雅的时间与日期显示。
+  * 毛玻璃（Backdrop Blur）视觉风格。
 
-## **🛠️ 技术栈**
+## 🛠️ 技术栈
 
-* [React 19](https://react.dev/) \-用于构建用户界面的 JavaScript 库  
-* [Vite](https://vitejs.dev/) \- 下一代前端构建工具  
-* [Tailwind CSS](https://tailwindcss.com/) \- 实用优先的 CSS 框架  
-* [Lucide React](https://lucide.dev/) \- 精美的图标库
+* [React 19](https://react.dev/) — 用于构建用户界面的 JavaScript 库
+* [Vite](https://vitejs.dev/) — 下一代前端构建工具
+* [Tailwind CSS](https://tailwindcss.com/) — 实用优先的 CSS 框架
+* [Lucide React](https://lucide.dev/) — 精美的图标库
 
-## **🚀 本地开发**
+## 🚀 本地开发
 
 确保你的环境已安装 [Node.js](https://nodejs.org/) (推荐 v18+)。
 
-1. **克隆项目**  
-   git clone \<your-repo-url\>  
-   cd \<project-folder\>
+1. 克隆项目：
 
-2. **安装依赖**  
+   ```bash
+   git clone https://github.com/sudo-bai/onepage.git
+   cd onepage
+   ```
+
+2. 安装依赖：
+
+   ```bash
    npm install
+   ```
 
-3. **启动开发服务器**  
+3. 启动开发服务器：
+
+   ```bash
    npm run dev
+   ```
 
-   打开浏览器访问控制台显示的地址（通常是 http://localhost:5173）。  
-4. **构建生产版本**  
+   打开浏览器访问控制台显示的地址（通常是 http://localhost:5173）。
+
+4. 构建生产版本：
+
+   ```bash
    npm run build
+   ```
 
    构建产物将输出到 dist 目录。
 
-## **☁️ 部署到 Cloudflare Pages**
+## 🔌 安装为浏览器扩展
 
-本项目是纯静态 React 应用，非常适合部署在 Cloudflare Pages 上，且完全免费。
+构建后，`dist/` 目录即为完整的扩展目录：
 
-### **方法一：通过 Git 自动部署（推荐）**
+1. 运行 `npm install && npm run build`
+2. 打开浏览器的扩展管理页面（`chrome://extensions/` 或 `brave://extensions/`）
+3. 开启右上角的"开发者模式"
+4. 点击"加载已解压的扩展程序"，选择本项目的 `dist/` 目录
+5. 打开新标签页即可使用
 
-这是最方便的方法，当你推送代码到 GitHub/GitLab 时，Cloudflare 会自动重新构建和部署。
+如需打包发布，可将 `dist/` 目录压缩为 ZIP：
 
-1. **准备代码**：把这个项目fork一份。  
-2. **登录 Cloudflare**：访问 [Cloudflare Dashboard](https://dash.cloudflare.com/) 并登录。  
-3. **创建应用**：  
-   * 在左侧菜单点击 **Workers & Pages**。  
-   * 点击 **Create application** (创建应用)。  
-   * 切换到 **Pages** 标签页，点击 **Connect to Git** (连接到 Git)。  
-4. **选择仓库**：授权 Cloudflare 访问你的账号，并选择该项目的仓库。  
-5. **配置构建设置 (Build settings)**：  
-   * **Project name**: 自定义你的项目名称（将成为子域名的一部分）。  
-   * **Framework preset (框架预设)**: 选择 **Vite**。  
-   * **Build command (构建命令)**: 默认为 npm run build (无需修改)。  
-   * **Build output directory (构建输出目录)**: 默认为 dist (无需修改)。  
-   * *环境变量 (Environment variables)*: 本项目暂不需要配置。  
-6. **部署**：点击 **Save and Deploy**。等待几分钟，部署完成后即可获得访问链接（例如 https://your-project.pages.dev）。
+```bash
+cd dist && zip -r ../onepage-extension.zip . && cd ..
+```
 
-### **方法二：直接上传构建产物**
+## 📖 使用说明
 
-如果你不想连接 Git，也可以手动上传构建好的文件。
+* **添加快捷方式**：点击右下角的"+"按钮，输入网站 URL 和标题。
+* **切换搜索引擎**：点击搜索框左侧的搜索引擎图标，从下拉菜单中选择。
+* **导出/导入备份**：点击右上角的设置图标，选择"导出备份"下载当前数据，或"导入备份"恢复之前的数据。
 
-1. 在本地运行 npm run build，确保生成了 dist 文件夹。  
-2. 登录 Cloudflare Dashboard \-\> **Workers & Pages** \-\> **Create application** \-\> **Pages**。  
-3. 选择 **Upload assets** (上传资产)。  
-4. 输入项目名称，点击 **Create project**。  
-5. 将本地的 dist 文件夹拖拽到上传区域，或点击上传。  
-6. 点击 **Deploy site** 完成部署。
+## 📁 项目结构
 
-## **📄 License**
+```
+onepage/
+├── extension/           # 扩展壳文件（manifest.json、options.html、style.css）
+├── src/                 # React 源码
+├── index.html           # Vite 入口 HTML
+└── vite.config.js       # Vite 配置
+```
 
-### **GNU General Public License v2.0**
+## 📄 License
+
+GNU General Public License v2.0
