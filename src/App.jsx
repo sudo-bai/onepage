@@ -438,21 +438,6 @@ export default function App() {
         const asResult = results.find(r => r.Type === 'AS') || results[0];
         const suggests = asResult?.Suggests?.map(s => s.Txt) || [];
         setSuggestions(suggests);
-        // 联想列表向下弹出：列表容器从 0 高度展开带过冲回弹，卡片本身不形变
-        // （scaleY 会把全圆角卡片压成椭圆）；WAAPI 不重建 DOM，输入框不丢焦点
-        if (suggests.length > 0 && suggestListRef.current) {
-          const el = suggestListRef.current;
-          el.animate(
-            [
-              { height: '0px', opacity: '0' },
-              { height: '0px', opacity: '0', offset: 0.12 },
-              { height: `${el.scrollHeight}px`, opacity: '1', offset: 0.72 },
-              { height: `${el.scrollHeight * 1.03}px`, offset: 0.86 },
-              { height: 'auto', opacity: '1' },
-            ],
-            { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-          );
-        }
       } catch (e) {
         if (!cancelled) setSuggestions([]);
       }
