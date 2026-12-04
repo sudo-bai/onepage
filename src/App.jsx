@@ -635,7 +635,7 @@ export default function App() {
           <form onSubmit={(e) => { e.preventDefault(); if(searchQuery.trim() && isOnline) window.location.href = `${engines[searchEngine].url}${encodeURIComponent(searchQuery)}`; }} className="relative w-full z-50">
             <div
               ref={searchCardRef}
-              className={`relative w-full bg-black/20 backdrop-blur-2xl border shadow-lg transition-[background-color,border-color,border-radius] duration-300 ${hasSuggestions && isOnline ? 'bg-black/40 border-white/20 rounded-3xl' : 'border-white/10 rounded-full focus-within:bg-black/40 focus-within:border-white/30 focus-within:shadow-2xl'}`}
+              className={`relative w-full bg-black/20 backdrop-blur-2xl border shadow-lg transform-gpu will-change-transform transition-[background-color,border-color] duration-300 ${hasSuggestions && isOnline ? 'bg-black/40 border-white/20 rounded-3xl' : 'border-white/10 rounded-full focus-within:bg-black/40 focus-within:border-white/30 focus-within:shadow-2xl'}`}
             >
               <div className="relative flex items-center">
                 <div className="absolute left-1.5 top-1.5 bottom-1.5 z-50 flex items-center rounded-full">
